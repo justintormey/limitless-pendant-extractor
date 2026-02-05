@@ -1,0 +1,99 @@
+# ============================================
+# Limitless Pendant Extractor - .gitignore
+# ============================================
+
+# ===================
+# Archive - Extracted Data (DO NOT COMMIT)
+# ===================
+archive/
+ble_extracted/
+extracted/
+
+# ===================
+# Audio/Binary Files
+# ===================
+*.bin
+*.ogg
+*.wav
+*.opus
+*.opus_raw
+*.mp3
+*.m4a
+
+# ===================
+# macOS
+# ===================
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# ===================
+# Python
+# ===================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+.venv/
+env/
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ===================
+# Flutter / Dart
+# ===================
+flutter_app/.dart_tool/
+flutter_app/.packages
+flutter_app/.pub-cache/
+flutter_app/.pub/
+flutter_app/build/
+flutter_app/.flutter-plugins
+flutter_app/.flutter-plugins-dependencies
+
+# iOS
+flutter_app/ios/Pods/
+flutter_app/ios/.symlinks/
+flutter_app/ios/Flutter/Flutter.framework
+flutter_app/ios/Flutter/Flutter.podspec
+flutter_app/ios/Flutter/Generated.xcconfig
+flutter_app/ios/Flutter/app.flx
+flutter_app/ios/Flutter/app.zip
+flutter_app/ios/Flutter/flutter_assets/
+flutter_app/ios/Flutter/flutter_export_environment.sh
+flutter_app/ios/ServiceDefinitions.json
+flutter_app/ios/Runner/GeneratedPluginRegistrant.*
+*.xcworkspace/xcuserdata/
+*.xcworkspace/xcshareddata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/
+
+# ===================
+# IDE / Editors
+# ===================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.iml
+
+# ===================
+# Logs
+# ===================
+*.log
+extraction.log
+
+# ===================
+# Temporary Files
+# ===================
+*.tmp
+*.temp
+*.bak
+*.xcuserstate
