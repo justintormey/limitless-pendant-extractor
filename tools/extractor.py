@@ -18,6 +18,7 @@ import serial
 import time
 import sys
 import os
+import glob
 import re
 import struct
 import json
@@ -46,26 +47,43 @@ def log(msg, level="INFO"):
     ts = datetime.now().strftime('%H:%M:%S')
     print(f"[{ts}] {level}: {msg}")
 
-def wait_for_device(timeout=DEVICE_TIMEOUT):
-    """Wait for device to appear"""
+def resolve_device_path(preferred=None):
+    """Resolve an available serial device path."""
+    if preferred and os.path.exists(preferred):
+        return preferred
+
+    patterns = (
+        '/dev/cu.usbmodem*',
+        '/dev/cu.usbserial*',
+        '/dev/cu.SLAB*',
+    )
+    candidates = []
+    for pattern in patterns:
+        candidates.extend(sorted(glob.glob(pattern)))
+    return candidates[0] if candidates else None
+
+def wait_for_device(timeout=DEVICE_TIMEOUT, preferred=None):
+    """Wait for a serial device to appear and return its path."""
     start = time.time()
     while time.time() - start < timeout:
-        if os.path.exists(DEVICE):
+        device_path = resolve_device_path(preferred=preferred)
+        if device_path:
             time.sleep(0.5)  # Extra settle time
-            return True
+            return device_path
         time.sleep(0.5)
-    return False
+    return None
 
-def read_sector_with_retry(sector, max_retries=MAX_RETRIES):
+def read_sector_with_retry(sector, device_path, max_retries=MAX_RETRIES):
     """Read a sector with automatic retry on failure"""
     for attempt in range(max_retries):
-        if not wait_for_device():
+        active_device = wait_for_device(preferred=device_path)
+        if not active_device:
             log(f"Device not found, waiting... (attempt {attempt+1}/{max_retries})", "WARN")
             time.sleep(3)
             continue
 
         try:
-            ser = serial.Serial(DEVICE, BAUD, timeout=2)
+            ser = serial.Serial(active_device, BAUD, timeout=2)
             time.sleep(0.3)
 
             # Wake up console
@@ -245,6 +263,11 @@ def load_progress():
             return json.load(f)
     return None
 
+def build_sector_range(start, end):
+    """Build an inclusive range that works for ascending or descending sectors."""
+    step = 1 if end >= start else -1
+    return list(range(start, end + step, step))
+
 def main():
     parser = argparse.ArgumentParser(description='Robust pendant audio extraction')
     parser.add_argument('--start', type=int, default=DEFAULT_START, help='Starting sector (oldest)')
@@ -253,9 +276,15 @@ def main():
     parser.add_argument('--retry-failed', action='store_true', help='Retry only failed sectors')
     parser.add_argument('--batch', type=int, default=BATCH_SIZE, help='Sectors per batch')
     parser.add_argument('--delay', type=float, default=READ_DELAY, help='Delay between reads')
+    parser.add_argument('--device', type=str, default=DEVICE, help='Serial device path (auto-detected if unavailable)')
     args = parser.parse_args()
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    active_device = resolve_device_path(preferred=args.device)
+    if active_device:
+        log(f"Using serial device: {active_device}")
+    else:
+        log(f"No serial device currently detected. Waiting for: {args.device}", "WARN")
 
     # Initialize or load progress
     if args.resume:
@@ -270,15 +299,16 @@ def main():
         progress = load_progress()
         if progress and progress.get('failed_sectors'):
             log(f"Retrying {len(progress['failed_sectors'])} failed sectors")
-            sectors_to_extract = sorted(progress['failed_sectors'])
+            descending = progress.get('start_sector', args.start) > progress.get('end_sector', args.end)
+            sectors_to_extract = sorted(progress['failed_sectors'], reverse=descending)
             progress['failed_sectors'] = []
         else:
             log("No failed sectors to retry")
             return 0
     elif args.resume and progress:
-        sectors_to_extract = list(range(progress['current_sector'], args.end + 1))
+        sectors_to_extract = build_sector_range(progress['current_sector'], progress.get('end_sector', args.end))
     else:
-        sectors_to_extract = list(range(args.start, args.end + 1))
+        sectors_to_extract = build_sector_range(args.start, args.end)
         progress = {
             'start_sector': args.start,
             'end_sector': args.end,
@@ -313,7 +343,7 @@ def main():
 
             # Read sector
             time.sleep(args.delay)
-            data, error = read_sector_with_retry(sector)
+            data, error = read_sector_with_retry(sector, active_device or args.device)
 
             if error:
                 print(f"FAILED ({error})")

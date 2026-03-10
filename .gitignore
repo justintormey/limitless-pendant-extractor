@@ -97,6 +97,17 @@ extraction.log
 .env.*
 
 # ===================
+# macOS (Flutter)
+# ===================
+flutter_app/macos/Pods/
+flutter_app/macos/Flutter/ephemeral/
+
+# ===================
+# iOS (Flutter - ephemeral)
+# ===================
+flutter_app/ios/Flutter/ephemeral/
+
+# ===================
 # Temporary Files
 # ===================
 *.tmp
