@@ -51,7 +51,7 @@ Limitless Pendant Extractor/
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/limitless-pendant-extractor.git
+git clone https://github.com/justintormey/limitless-pendant-extractor.git
 cd limitless-pendant-extractor
 
 # Create virtual environment
@@ -103,12 +103,33 @@ open ios/Runner.xcworkspace
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `--start` | Starting sector (newest data) | 95999 |
-| `--end` | Ending sector (oldest data) | 70016 |
+| `--start` | First sector in range (inclusive) | 70016 |
+| `--end` | Last sector in range (inclusive) | 95999 |
 | `--batch` | Sectors per audio file | 100 |
-| `--delay` | Seconds between reads | 1.5 |
+| `--delay` | Seconds between reads | 2.5 |
+| `--device` | Serial device path (auto-detected if unavailable) | /dev/cu.usbmodem1101 |
 | `--resume` | Resume from saved progress | - |
 | `--retry-failed` | Retry only failed sectors | - |
+
+`--start` and `--end` can run in either direction:
+- `--start 70016 --end 95999` reads oldest to newest
+- `--start 95999 --end 70016` reads newest to oldest
+
+#### Live Monitoring (USB)
+
+Run extraction with a logfile:
+
+```bash
+cd limitless-pendant-extractor
+source venv/bin/activate
+python3 tools/extractor.py --device /dev/cu.usbmodem1101 --start 95999 --end 70016 --batch 100 --delay 2.5 2>&1 | tee extraction.log
+```
+
+Watch progress in another terminal:
+
+```bash
+tail -f extraction.log
+```
 
 ### Method 2: BLE Extraction (iOS App)
 
@@ -202,6 +223,11 @@ done
 ### Slow USB extraction
 - The 1.5-second delay prevents device disconnection
 - Faster rates cause instability
+
+### Flash dump returns all zeros
+- Pin the active chip explicitly:
+  - `python3 tools/flash_page_dump.py --device /dev/cu.usbmodem101 --active-cs 1 --start-page 680 --end-page 720`
+- Avoid running multiple tools against the same serial port at once.
 
 ### BLE app crashes
 - The chunked streaming (5MB files) prevents memory issues

@@ -26,7 +26,7 @@ from pathlib import Path
 # Configuration
 DEVICE = '/dev/cu.usbmodem1101'
 BAUD = 115200
-PROJECT_DIR = Path('/Users/justintormey/Documents/PROJECTS/Limitless Pendant Hack')
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = PROJECT_DIR / 'extracted'
 PROGRESS_FILE = OUTPUT_DIR / 'extraction_progress.json'
 

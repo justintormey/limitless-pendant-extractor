@@ -91,6 +91,12 @@ flutter_app/ios/Runner/GeneratedPluginRegistrant.*
 extraction.log
 
 # ===================
+# Environment / Secrets
+# ===================
+.env
+.env.*
+
+# ===================
 # Temporary Files
 # ===================
 *.tmp

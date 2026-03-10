@@ -66,7 +66,7 @@ python3 process_ble_dump.py full_dump.bin output.ogg
 ## Related Projects
 
 - **Limitless Pendant Extractor** - USB serial extraction tool (Python)
-  - Location: `/Users/justintormey/Documents/PROJECTS/Limitless Pendant Extractor`
+  - See the parent directory `../` for USB extraction tools
 
 ## Requirements
 

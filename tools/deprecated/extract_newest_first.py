@@ -20,7 +20,7 @@ from datetime import datetime
 
 DEVICE = '/dev/cu.usbmodem1101'
 BAUD = 115200
-PROJECT_DIR = '/Users/justintormey/Documents/PROJECTS/Limitless Pendant Hack'
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def wait_for_device(timeout=10):
     """Wait for device to appear"""
