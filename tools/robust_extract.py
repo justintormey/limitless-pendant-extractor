@@ -107,7 +107,7 @@ def read_sector_with_retry(sector, max_retries=MAX_RETRIES):
 def parse_hex_dump(output):
     """Parse hex dump to bytes"""
     data = bytearray()
-    pattern = re.compile(r'^([0-9A-Fa-f]{8}):\s+((?:[0-9A-Fa-f]{2}\s+)+)')
+    pattern = re.compile(r'^([0-9A-Fa-f]{8}):\s+((?:[0-9A-Fa-f]{2}\s*)+)')
 
     for line in output.split('\n'):
         match = pattern.match(line.strip())
