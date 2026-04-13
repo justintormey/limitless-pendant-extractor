@@ -1,0 +1,7 @@
+#include "../../Flutter/Flutter-Release.xcconfig"
+#include "Warnings.xcconfig"
+
+// Local development workaround: avoid macOS codesign failures caused by
+// extended attributes (Finder/fileprovider metadata) on this machine.
+CODE_SIGNING_ALLOWED = NO
+CODE_SIGNING_REQUIRED = NO
