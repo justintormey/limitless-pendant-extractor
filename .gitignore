@@ -114,3 +114,5 @@ flutter_app/ios/Flutter/ephemeral/
 *.temp
 *.bak
 *.xcuserstate
+.local/
+.agent/
