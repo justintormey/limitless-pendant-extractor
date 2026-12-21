@@ -28,6 +28,8 @@ Reverse engineering the Limitless AI pendant to extract audio recordings after t
 - Timestamps embedded as "Set device time to XXXXX" patterns in data
 
 ## Current Status
+**Status check 2026-12-20:** Finished and closed. The recovery effort ended on 2026-02-17 with no trace of the 2026-02-12 and 2026-02-13 recordings; nothing has been done since apart from tests (2026-04-12) and the SemVer baseline (v0.1.0). Day to day use of the pendant now goes through `~/PROJECTS/PendantScribe`.
+
 ✅ **Complete (historical extraction)** - Audio successfully extracted and archived  
 ⚠️ **2026-02-15 ongoing recovery check** - current device state appears to expose only recent recordings
 
